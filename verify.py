@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 from PIL import Image
 
 import render
+from front_page import make_spread
 
 
 ROOT = Path(__file__).resolve().parent
@@ -87,13 +88,13 @@ def inspect_png(file):
 def main():
     edition = json.loads((ROOT / "stories.json").read_text(encoding="utf-8"))
     inspect_news(edition)
-    inspect_text(render.render(edition))
+    inspect_text(make_spread(edition))
     entry = ROOT / "entry.png"
     expected = inspect_png(entry)
     with tempfile.TemporaryDirectory(prefix="dayline-proof-") as scratch:
         for i in range(2):
             output = Path(scratch) / f"press-{i}.png"
-            subprocess.run([sys.executable, str(ROOT / "render.py"), "--output", str(output)], cwd=scratch, check=True)
+            subprocess.run([sys.executable, str(ROOT / "front_page.py"), "--output", str(output)], cwd=scratch, check=True)
             demand(inspect_png(output) == expected, f"Build {i + 1} differs from the shipped image")
     print(f"1024 × 1024, {entry.stat().st_size:,} bytes, two identical rebuilds")
     print(expected)
